@@ -129,7 +129,11 @@ class Captcha(object):
         char_images = []
         for c in self._text:
             font = random.choice(fonts)
-            c_width, c_height = draw.textsize(c, font=font)
+            if hasattr(draw, 'textsize'):
+                c_width, c_height = draw.textsize(c, font=font)
+            else:
+                bbox = draw.textbbox((0, 0), c, font=font)
+                c_width, c_height = max(1, bbox[2] - bbox[0]), max(1, bbox[3] - bbox[1])
             char_image = Image.new('RGB', (c_width, c_height), (0, 0, 0))
             char_draw = Draw(char_image)
             char_draw.text((0, 0), c, font=font, fill=color)
