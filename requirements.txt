@@ -1,0 +1,67 @@
+﻿# ==============================================================================
+# Shop 项目 Python 3.13 + Django 6 生产与测试环境依赖清单
+# 注意：严禁随意升级 elasticsearch，必须严格锁定在 7.17.x 以兼容 Haystack 引擎后端
+# ==============================================================================
+
+# Web 核心与框架
+Django==6.0.8
+djangorestframework==3.18.0
+asgiref==3.12.1
+sqlparse==0.6.0
+
+# 认证与安全
+PyJWT==2.13.0
+cryptography==50.0.1
+pyOpenSSL==26.4.0
+pycryptodome==3.23.0
+pycryptodomex==3.23.0
+itsdangerous==2.2.0
+
+# API 文档 (OpenAPI 3.0)
+drf-spectacular==0.30.0
+
+# 数据库与存储
+PyMySQL==1.2.0
+django-redis==7.0.0
+redis==8.1.0
+django-storages==1.14.6
+boto3==1.43.89
+botocore==1.43.89
+minio==7.2.20
+
+# 异步任务队列 (Celery 体系)
+celery==5.6.3
+kombu==5.6.2
+amqp==5.3.1
+billiard==4.2.4
+vine==5.1.0
+django_celery_results==2.6.0
+
+# 搜索引擎 (特别注意：锁定 7.17.13 以保障 django-haystack 协议兼容)
+django-haystack==3.4.0
+elasticsearch==7.17.13
+elastic-transport==8.19.0
+
+# 图像处理与多媒体
+pillow==12.3.0
+mutagen==1.48.1
+
+# HTTP 中间件与工具
+django-cors-headers==4.9.0
+django-filter==26.1
+requests==2.34.2
+urllib3==2.7.0
+idna==3.19
+certifi==2026.7.22
+charset-normalizer==3.5.1
+Jinja2==3.1.6
+MarkupSafe==3.0.3
+
+# 第三方服务 SDK
+alipay-sdk-python==3.7.1360
+python-alipay-sdk==3.4.0
+QQLoginTool==0.3.0
+
+# 生产部署服务
+uWSGI==2.0.31
+gunicorn==26.2.0

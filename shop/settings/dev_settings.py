@@ -509,7 +509,7 @@ EMAIL_VERIFY_URL = os.getenv('EMAIL_VERIFY_URL', 'http://192.168.20.2/emails/ver
 # 设置 SHOP_USE_MINIO=1 后，Django 会使用 django-storages 的 S3Storage
 # 访问 MinIO；同一组配置同时兼容 Django 4.1（DEFAULT_FILE_STORAGE）和
 # Django 4.2+/6（STORAGES）。
-MINIO_ENABLED = os.getenv('SHOP_USE_MINIO', '0').strip().lower() in {
+MINIO_ENABLED = os.getenv('SHOP_USE_MINIO', '1').strip().lower() in {
     '1', 'true', 'yes', 'on'
 }
 MINIO_ENDPOINT = os.getenv('MINIO_ENDPOINT', 'http://192.168.20.2:9000').rstrip('/')
