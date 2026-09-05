@@ -1,0 +1,23 @@
+[Tue Dec 30 16:56:16 CST 2025] 开始重新生成静态详情页...
+BASE_DIR路径: /home/source/Django/shop/shop
+BASE_DIR的dirname路径: /home/source/Django/shop
+查看导包路径sys: ['../', '/home/source/Django/shop/script', '/home/source/Django/shop', '/home/source/Django/shop/script', '/root/anaconda3/envs/shop/lib/python39.zip', '/root/anaconda3/envs/shop/lib/python3.9', '/root/anaconda3/envs/shop/lib/python3.9/lib-dynload', '/root/anaconda3/envs/shop/lib/python3.9/site-packages']
+sys[0]: /home/source/Django/shop/shop/apps
+1
+[<URLPattern '^goods/specs/$' [name='specs-list']>, <URLPattern '^goods/specs\.(?P<format>[a-z0-9]+)/?$' [name='specs-list']>, <URLPattern '^goods/specs/(?P<pk>[^/.]+)/$' [name='specs-detail']>, <URLPattern '^goods/specs/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='specs-detail']>, <URLPattern '^skus/images/$' [name='images-list']>, <URLPattern '^skus/images\.(?P<format>[a-z0-9]+)/?$' [name='images-list']>, <URLPattern '^skus/images/(?P<pk>[^/.]+)/$' [name='images-detail']>, <URLPattern '^skus/images/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='images-detail']>, <URLPattern '^skus/$' [name='skus-list']>, <URLPattern '^skus\.(?P<format>[a-z0-9]+)/?$' [name='skus-list']>, <URLPattern '^skus/categories/$' [name='skus-categories']>, <URLPattern '^skus/categories\.(?P<format>[a-z0-9]+)/?$' [name='skus-categories']>, <URLPattern '^skus/(?P<pk>[^/.]+)/$' [name='skus-detail']>, <URLPattern '^skus/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='skus-detail']>, <URLPattern '^goods/channels/$' [name='channels-list']>, <URLPattern '^goods/channels\.(?P<format>[a-z0-9]+)/?$' [name='channels-list']>, <URLPattern '^goods/channels/(?P<pk>[^/.]+)/$' [name='channels-detail']>, <URLPattern '^goods/channels/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='channels-detail']>, <URLPattern '^goods/brands/$' [name='brands-list']>, <URLPattern '^goods/brands\.(?P<format>[a-z0-9]+)/?$' [name='brands-list']>, <URLPattern '^goods/brands/(?P<pk>[^/.]+)/$' [name='brands-detail']>, <URLPattern '^goods/brands/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='brands-detail']>, <URLPattern '^goods/$' [name='spu-list']>, <URLPattern '^goods\.(?P<format>[a-z0-9]+)/?$' [name='spu-list']>, <URLPattern '^goods/(?P<pk>[^/.]+)/$' [name='spu-detail']>, <URLPattern '^goods/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='spu-detail']>, <URLPattern '^specs/options/$' [name='options-list']>, <URLPattern '^specs/options\.(?P<format>[a-z0-9]+)/?$' [name='options-list']>, <URLPattern '^specs/options/(?P<pk>[^/.]+)/$' [name='options-detail']>, <URLPattern '^specs/options/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='options-detail']>, <URLPattern '^orders/$' [name='orders-list']>, <URLPattern '^orders\.(?P<format>[a-z0-9]+)/?$' [name='orders-list']>, <URLPattern '^orders/(?P<pk>[^/.]+)/$' [name='orders-detail']>, <URLPattern '^orders/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='orders-detail']>, <URLPattern '^orders/(?P<pk>[^/.]+)/status/$' [name='orders-status']>, <URLPattern '^orders/(?P<pk>[^/.]+)/status\.(?P<format>[a-z0-9]+)/?$' [name='orders-status']>, <URLPattern '^permission/perms/$' [name='perms-list']>, <URLPattern '^permission/perms\.(?P<format>[a-z0-9]+)/?$' [name='perms-list']>, <URLPattern '^permission/perms/(?P<pk>[^/.]+)/$' [name='perms-detail']>, <URLPattern '^permission/perms/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='perms-detail']>, <URLPattern '^permission/groups/$' [name='groups-list']>, <URLPattern '^permission/groups\.(?P<format>[a-z0-9]+)/?$' [name='groups-list']>, <URLPattern '^permission/groups/(?P<pk>[^/.]+)/$' [name='groups-detail']>, <URLPattern '^permission/groups/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='groups-detail']>, <URLPattern '^permission/admins/$' [name='admin-list']>, <URLPattern '^permission/admins\.(?P<format>[a-z0-9]+)/?$' [name='admin-list']>, <URLPattern '^permission/admins/(?P<pk>[^/.]+)/$' [name='admin-detail']>, <URLPattern '^permission/admins/(?P<pk>[^/.]+)\.(?P<format>[a-z0-9]+)/?$' [name='admin-detail']>, <URLPattern '' [name='api-root']>, <URLPattern '<drf_format_suffix:format>' [name='api-root']>]
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+[Tue Dec 30 16:56:21 CST 2025] 生成成功.

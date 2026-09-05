@@ -1,0 +1,125 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+	<meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+	<title>美多商城-商品搜索</title>
+    <link rel="stylesheet" type="text/css" href="{{ static('css/jquery.pagination.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ static('css/reset.css') }}">
+	<link rel="stylesheet" type="text/css" href="{{ static('css/main.css') }}">
+    <script type="text/javascript" src="{{ static('js/jquery-1.12.4.js') }}"></script>
+	<script type="text/javascript" src="{{ static('js/vue.js') }}"></script>
+    <script type="text/javascript" src="{{ static('js/axios.js') }}"></script>
+</head>
+<body>
+    <div id="app">
+	<div class="header_con">
+		<div class="header" v-cloak>
+            <div class="welcome fl">欢迎来到美多商城!</div>
+            <div class="fr">
+                <div v-if="username" class="login_btn fl">
+                    欢迎您：<em>[[ username ]]</em>
+                    <span>|</span>
+                    <a href="{{ url('users:logout') }}">退出</a>
+                </div>
+                <div v-else class="login_btn fl">
+                    <a href="{{ url('users:login') }}">登录</a>
+                    <span>|</span>
+                    <a href="{{ url('users:register') }}">注册</a>
+                </div>
+                <div class="user_link fl">
+                    <span>|</span>
+                    <a href="{{ url('users:info') }}">用户中心</a>
+                    <span>|</span>
+                    <a href="{{ url('carts:info') }}">我的购物车</a>
+					<span>|</span>
+					<a href="{{ url('orders:settlement') }}">我的订单</a>
+                    <span>|</span>
+					<a href="{{ url('orders:info', args=(1, )) }}" class="active">全部订单</a>
+                </div>
+            </div>
+        </div>
+	</div>
+	<div class="search_bar clearfix">
+		<a href="{{ url('contents:index') }}" class="logo fl"><img src="{{ static('images/logo.png') }}"></a>
+		<div class="search_wrap fl">
+			<form method="get" action="/search/" class="search_con">
+                <input type="text" class="input_text fl" name="q" placeholder="搜索商品">
+                <input type="submit" class="input_btn fr" name="" value="搜索">
+            </form>
+			<ul class="search_suggest fl">
+				<li><a href="#">索尼微单</a></li>
+				<li><a href="#">优惠15元</a></li>
+				<li><a href="#">美妆个护</a></li>
+				<li><a href="#">买2免1</a></li>
+			</ul>
+		</div>
+        <div @mouseenter="get_carts" class="guest_cart fr" v-cloak>
+            <a href="{{ url('carts:info') }}" class="cart_name fl">我的购物车</a>
+            <div class="goods_count fl" id="show_count">[[ cart_total_count ]]</div>
+            <ul class="cart_goods_show">
+                <li v-for="sku in carts">
+                    <img :src="sku.default_image_url" alt="商品图片">
+                    <h4>[[ sku.name ]]</h4>
+                    <div>[[ sku.count ]]</div>
+                </li>
+            </ul>
+        </div>
+	</div>
+<div class="main_wrap clearfix">
+    <div class=" clearfix">
+        <ul class="goods_type_list clearfix">
+            {#query：搜索关键字#}
+            {#paginator：分页paginator对象#}
+            {#page：当前页的page对象（遍历page中的对象，可以得到result对象）#}
+            {#result.objects: 当前遍历出来的SKU对象。#}
+            {% for result in page %}
+            <li>
+                {# object取得才是sku对象 #}
+                <a href="/detail/{{ result.object.id }}/"><img src="{{ result.object.default_image.url }}"></a>
+                <h4><a href="/detail/{{ result.object.id }}/">{{ result.object.name }}</a></h4>
+                <div class="operate">
+                    <span class="price">￥{{ result.object.price }}</span>
+                    <span>{{ result.object.comments }}评价</span>
+                </div>
+            </li>
+            {% else %}
+                <p>没有找到您要查询的商品。</p>
+            {% endfor %}
+        </ul>
+        <div class="pagenation">
+            <div id="pagination" class="page"></div>
+        </div>
+    </div>
+</div>
+	<div class="footer">
+		<div class="foot_link">
+			<a href="#">关于我们</a>
+			<span>|</span>
+			<a href="#">联系我们</a>
+			<span>|</span>
+			<a href="#">招聘人才</a>
+			<span>|</span>
+			<a href="#">友情链接</a>
+		</div>
+		<p>CopyRight © 2016 北京美多商业股份有限公司 All Rights Reserved</p>
+		<p>电话：010-****888    京ICP备*******8号</p>
+	</div>
+    </div>
+    <script type="text/javascript">
+        $(function () {
+            $('#pagination').pagination({
+                currentPage: {{ page.number }},
+                totalPage: {{ paginator.num_pages }},
+                callback:function (current) {
+                    location.href = '/search/?q={{ query }}&page=' + current;
+                }
+            })
+        });
+    </script>
+    <script type="text/javascript" src="{{ static('js/common.js') }}"></script>
+    <script type="text/javascript" src="{{ static('js/search.js') }}"></script>
+    <script type="text/javascript" src="{{ static('js/jquery.pagination.min.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,19 @@
+[Unit]
+Description=Shop Celery Worker
+After=network-online.target redis.service mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/home/source/Django/shop
+EnvironmentFile=/etc/shop/shop-celery.env
+Environment="PATH=/root/anaconda3/envs/shop/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=/root/anaconda3/envs/shop/bin/python -m celery -A celery_tasks.main:celery_app worker --loglevel=INFO --hostname=shop-worker@%H --queues=shop --concurrency=2 --max-tasks-per-child=1000
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

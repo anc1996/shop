@@ -1,0 +1,32 @@
+﻿# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and runtime artifacts
+logs/
+*.log
+*.pid
+*.sock
+
+# Backups and database dumps
+backups/*.sql
+*.sql
+*.sqlite3
+
+# Static generated files cache
+shop/static/index.html
+shop/static/goods_detail/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Temporary files
+*.tmp
