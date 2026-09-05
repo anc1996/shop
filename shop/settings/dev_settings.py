@@ -90,7 +90,8 @@ INSTALLED_APPS = [
     'haystack',  # 全文检索框架
     'rest_framework', # drf框架
     'django_filters',  # 过滤器
-    'drf_yasg',  # drf-yasg(Swagger升级版)
+    'drf_yasg',
+    'drf_spectacular',  # drf-yasg(Swagger升级版)
 
     # 注册apps下子应用的user，用户模块
     'users',  # 用户模块
@@ -608,7 +609,7 @@ REST_FRAMEWORK = {
     # 认证
     'DEFAULT_AUTHENTICATION_CLASSES': [
         # JWT认证
-        'rest_framework_jwt.authentication.JSONWebTokenAuthentication',
+        'shop.utils.jwt_auth.JSONWebTokenAuthentication',
         # 基本认证，此身份验证方案使用 HTTP 基本身份验证，根据用户的用户名和密码进行签名。基本身份验证通常仅适用于测试。
         'rest_framework.authentication.BasicAuthentication',
         # 会话认证，此认证方案使用Django的默认session后端进行身份验证。Session身份验证适用于与你的网站在相同的Session环境中运行的AJAX客户端。
@@ -660,7 +661,7 @@ REST_FRAMEWORK = {
     'EXCEPTION_HANDLER': 'rest_framework.views.exception_handler',
 
     # # 指定用于支持coreapi的Schema
-    'DEFAULT_SCHEMA_CLASS': 'rest_framework.schemas.coreapi.AutoSchema',
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 
@@ -674,3 +675,12 @@ JWT_AUTH = {
 
 # 上传的配置文件
 FASTDFS_PATH=os.path.join(BASE_DIR,'utils/fastdfs/client.conf')
+
+
+# OpenAPI 3 (drf-spectacular) 规范配置
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Shop API',
+    'DESCRIPTION': 'Shop 电商平台 API 接口文档',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
