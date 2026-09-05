@@ -1,6 +1,8 @@
+﻿import sys
 import requests
 
-url = "http://127.0.0.1:9081/shop_admin/authorizations/"
+host = sys.argv[1] if len(sys.argv) > 1 else "http://192.168.20.2:9081"
+url = f"{host}/shop_admin/authorizations/"
 payload = {"username": "admin", "password": "12345678"}
 resp = requests.post(url, json=payload)
 print("HTTP status:", resp.status_code)
@@ -10,7 +12,7 @@ print("Response JSON:", resp.json())
 if resp.status_code == 200:
     token = resp.json().get("token")
     headers_jwt = {"Authorization": f"JWT {token}"}
-    stat_url = "http://127.0.0.1:9081/shop_admin/statistical/total_count/"
+    stat_url = f"{host}/shop_admin/statistical/total_count/"
     stat_resp = requests.get(stat_url, headers=headers_jwt)
     print("Admin API /statistical/total_count/ with JWT header:", stat_resp.status_code, stat_resp.json())
     
