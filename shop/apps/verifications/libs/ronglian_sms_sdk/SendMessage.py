@@ -15,7 +15,7 @@ appId = '8aaf070881ad8ad40181ba1b34f5025f'
 
 def send_message():
 
-    '''
+    r'''
         1.接口声明文件：SDK \CCPRestSDK.py
         2.接口函数定义：def sendTemplateSMS(self, to,datas,tempId)
         3.参数说明：

@@ -99,3 +99,21 @@ curl -sSI -H 'Host: shop.web' http://127.0.0.1:8049/index.html
 
 健康脚本必须在 ping 输出中找到 shop-worker@；只有其他项目 worker 在线时应当
 返回失败。业务回归通过前，不得删除旧的 Celery 配置或 FastDFS 回滚资源。
+
+
+---
+
+## 2026-09-05 Python 3.13 + Django 6 升级与 MinIO 深度适配
+
+1. **执行环境切换至 shop313**：
+   - Worker 与 Beat 运行环境由 Python 3.9 (/root/anaconda3/envs/shop/bin/python) 全面升级至 **Python 3.13.15 + Celery 5.6.3 + Django 6.0.8** (/root/anaconda3/envs/shop313/bin/python)。
+   - deploy/systemd/shop-celery-worker.service 与 deploy/systemd/shop-celery-beat.service 已完成环境变量与启动命令更新。
+   - 生产环境配置文件 /etc/shop/shop-celery.env 已开启 SHOP_USE_MINIO=1 与 AWS_QUERYSTRING_AUTH=0。
+
+2. **系统服务与异步任务验收**：
+   - 执行 systemctl daemon-reload && systemctl restart shop-celery-worker shop-celery-beat，两项服务均保持 ctive (running) 状态。
+   - Worker 在线探测：celery inspect ping --destination=shop-worker@ziliao 返回 pong。
+   - 异步任务执行验收：
+     - generate_static_index.delay()：由 shop-worker@ziliao 消费成功，生成 77 个 MinIO 图片直链的 shop/static/index.html。
+     - get_detail_html.delay(1)：由 shop-worker@ziliao 消费成功，生成 7 个 MinIO 图片直链的 shop/static/detail/1.html。
+   - 解决了 Python 3.12+ 下由于短信 SDK 模块注释转义符引发的 SyntaxWarning。
