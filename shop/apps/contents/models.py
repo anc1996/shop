@@ -1,6 +1,7 @@
 from django.db import models
 
 from shop.utils.models import BaseModel
+from shop.utils.upload_utils import content_image_upload_to
 # Create your models here.
 
 class ContentCategory(BaseModel):
@@ -27,7 +28,7 @@ class Content(BaseModel):
     # 内容网页链接地址
     url = models.CharField(max_length=300, verbose_name='内容链接')
     # 广告图片地址
-    image = models.ImageField(null=True, blank=True, verbose_name='图片')
+    image = models.ImageField(upload_to=content_image_upload_to, null=True, blank=True, verbose_name='图片')
     # 广告文本内容
     text = models.TextField(null=True, blank=True, verbose_name='内容')
     # 同类别广告内顺序

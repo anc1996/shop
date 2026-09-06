@@ -1,3 +1,4 @@
+from django.db import transaction
 #!/user/bin/env python3
 # -*- coding: utf-8 -*-
 from rest_framework import serializers
@@ -32,7 +33,8 @@ class ImagesSerializer(serializers.ModelSerializer):
         except Exception:
             delete_stored_file(image_name)
             raise
-        get_detail_html.delay(sku_id=image.sku_id)
+        sku_id = image.sku_id
+        transaction.on_commit(lambda: get_detail_html.delay(sku_id=sku_id))
         return image
 
     def update(self, instance, validated_data):
@@ -50,7 +52,8 @@ class ImagesSerializer(serializers.ModelSerializer):
             delete_stored_file(image_name)
             raise
         delete_stored_file(old_name)
-        get_detail_html.delay(sku_id=instance.sku_id)
+        sku_id = instance.sku_id
+        transaction.on_commit(lambda: get_detail_html.delay(sku_id=sku_id))
         return instance
 
 

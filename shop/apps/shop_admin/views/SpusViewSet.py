@@ -1,3 +1,6 @@
+from django.db import transaction
+from django.conf import settings
+from celery_tasks.static_details.tasks import get_detail_html
 #!/user/bin/env python3
 # -*- coding: utf-8 -*-
 from rest_framework.permissions import IsAdminUser
@@ -48,6 +51,14 @@ class SPUGoodsView(ModelViewSet):
     permission_classes = [IsAdminUser,]
     # 指定视图所使用的查询集
     queryset = SPU.objects.all()
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        sku_ids = list(instance.sku_set.values_list('id', flat=True))
+        def _trigger_detail_refresh():
+            for sku_id in sku_ids:
+                get_detail_html.delay(sku_id=sku_id)
+        transaction.on_commit(_trigger_detail_refresh)
 
     def brand(self,request):
         # 1、查询所有品牌
@@ -100,6 +111,13 @@ class SPUGoodsView(ModelViewSet):
         # 4 、判断上传路径
         # 5、保存图片路径
         # 6、返回响应
+        if getattr(settings, 'USE_RELATIVE_MEDIA_URL', False):
+            clean_key = image_url.lstrip('/')
+            relative_url = f"/{clean_key}" if clean_key.startswith('media/') else f"/media/{clean_key}"
+            return Response({
+                'img_url': relative_url
+            }, status=HTTP_201_CREATED)
+
         return Response({
             'img_url': default_storage.url(image_url)
-        },status=HTTP_201_CREATED)
+        }, status=HTTP_201_CREATED)

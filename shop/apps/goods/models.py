@@ -2,6 +2,11 @@ from django.db import models
 
 
 from shop.utils.models import BaseModel
+from shop.utils.upload_utils import (
+    sku_image_upload_to,
+    sku_default_image_upload_to,
+    brand_logo_upload_to,
+)
 # Create your models here.
 
 
@@ -68,7 +73,7 @@ class Brand(BaseModel):
     # 品牌名称
     name = models.CharField(max_length=20, verbose_name='名称')
     # Logo图片链接
-    logo = models.ImageField(verbose_name='Logo图片')
+    logo = models.ImageField(upload_to=brand_logo_upload_to, verbose_name='Logo图片')
     # 品牌首字母
     first_letter = models.CharField(max_length=1, verbose_name='品牌首字母')
 
@@ -129,7 +134,7 @@ class SKU(BaseModel):
     sales = models.IntegerField(default=0, verbose_name='销量')
     comments = models.IntegerField(default=0, verbose_name='评价数')
     is_launched = models.BooleanField(default=True, verbose_name='是否上架销售')
-    default_image = models.ImageField(max_length=200, default='', null=True, blank=True, verbose_name='默认图片')
+    default_image = models.ImageField(upload_to=sku_default_image_upload_to, max_length=200, default='', null=True, blank=True, verbose_name='默认图片')
 
     class Meta:
         db_table = 'tb_sku'
@@ -143,7 +148,7 @@ class SKU(BaseModel):
 class SKUImage(BaseModel):
     """SKU图片"""
     sku = models.ForeignKey(SKU, on_delete=models.CASCADE, verbose_name='sku')
-    image = models.ImageField(verbose_name='图片')
+    image = models.ImageField(upload_to=sku_image_upload_to, verbose_name='图片')
 
     class Meta:
         db_table = 'tb_sku_image'

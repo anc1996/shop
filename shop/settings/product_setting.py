@@ -517,13 +517,20 @@ AWS_QUERYSTRING_AUTH = os.getenv('AWS_QUERYSTRING_AUTH', 'False').strip().lower(
     '1', 'true', 'yes', 'on'
 }
 AWS_FILE_OVERWRITE = False
-AWS_LOCATION = 'media/legacy'
+# 启用 HybridMinIOStorage 时清空全局 AWS_LOCATION，由底层 _normalize_name 执行精确幂等归一化
+AWS_LOCATION = ''
 
 _FILE_STORAGE_BACKEND = (
-    'storages.backends.s3.S3Storage'
+    'shop.utils.storage.HybridMinIOStorage'
     if MINIO_ENABLED else
     'shop.utils.fastdfs.fdfs_storage.FastDFSStorage'
 )
+
+# 媒体访问同源相对路径与公共基地址控制（兼顾 9081 开发直连与 80 Nginx 反代）
+USE_RELATIVE_MEDIA_URL = os.getenv('USE_RELATIVE_MEDIA_URL', '0').strip().lower() in {
+    '1', 'true', 'yes', 'on'
+}
+MEDIA_PUBLIC_BASE_URL = os.getenv('MEDIA_PUBLIC_BASE_URL', '').rstrip('/')
 # Django 4.1 使用 DEFAULT_FILE_STORAGE；Django 4.2 及以后使用 STORAGES。
 DEFAULT_FILE_STORAGE = _FILE_STORAGE_BACKEND
 STORAGES = {

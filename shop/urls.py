@@ -16,7 +16,9 @@ Including another URLconf (包含另一个 URLconf)
 """
 
 from django.contrib import admin
-from django.urls import path,re_path,include
+from django.urls import path, re_path, include
+from django.conf import settings
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -45,4 +47,13 @@ urlpatterns = [
     # agent: 智能Agent模块
     re_path(r'^agent/', include(('agent.urls', 'agent'), namespace='agent')),
 
+    # media: 媒体资源路由（兼容 9081 开发端口直连与 /media/ 相对路径访问）
+    re_path(
+        r'^media/(?P<path>.*)$',
+        RedirectView.as_view(
+            url=f"{getattr(settings, 'MINIO_ENDPOINT', 'http://192.168.20.2:9000')}/{getattr(settings, 'MINIO_BUCKET', 'shop-media')}/media/%(path)s",
+            permanent=False,
+        ),
+        name='media_redirect',
+    ),
 ]
