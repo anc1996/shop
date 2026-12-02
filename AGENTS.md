@@ -2,7 +2,7 @@
 
 ## 工作环境与同步规则（2026-12 生产基线）
 
-- **生产运行环境（WSL2 Debian 13）**：`192.168.20.5:/home/source/Django/shop`（Conda 环境 `/root/anaconda3/envs/shop313`，`Python 3.13.18` + `Django 6.1.3` + `DRF 3.18.3`）；旧生产机 `192.168.20.2` 上的 `shop` 服务已下线并清理。
+- **生产运行环境（WSL2 Debian 13）**：`192.168.20.5:/mnt/f/openclaw/workspace/Django/shop`（Conda 环境 `/root/anaconda3/envs/shop313`，`Python 3.13.18` + `Django 6.1.3` + `DRF 3.18.3`）；旧生产机 `192.168.20.2` 上的 `shop` 服务已下线并清理。
 - **配套 Vue 后台前端**：`192.168.20.5:/home/source/vue/shop_admin`（Nginx `:8050`，请求后端 `http://192.168.20.5:8049/shop_admin`）。
 - **Windows 本地工作区**：同步镜像于 `E:/source/python/python_Web_Development/demo/shop` 与 `F:/openclaw/workspace/Django/shop`。任何一端变更后须保持双端同步，严禁跨端覆盖。
 - **Git 提交与安全门禁**：
