@@ -11,6 +11,8 @@ urlpatterns = [
     re_path(r'^usernames/(?P<username>[a-zA-Z0-9_-]{5,20})/count/$', UsernameCountView.as_view(), name='usernamecount'),
     # 判断手机号是否重复注册，反向解析写法：reverse(users:mobilecount)
     re_path(r'^mobiles/(?P<mobile>1[3-9]\d{9})/count/$', MobileCountView.as_view(), name='mobilecount'),
+    # 判断邮箱是否重复注册
+    re_path(r'^emails/(?P<email>[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+)/count/$', EmailCountView.as_view(), name='emailcount'),
     # 用户登录，反向解析写法：reverse(users:login)
     re_path(r'^login/$', LoginView.as_view(), name='login'),
     # 用户退出，反向解析写法：reverse(users:logout)
@@ -18,13 +20,13 @@ urlpatterns = [
     # 用户中心，反向解析写法：reverse(users:info)
     re_path(r'^info/$', UserInfoView.as_view(), name='info'),
     # 添加邮箱，反向解析写法：reverse(users:email)
-    re_path(r'^emails/$', EmailView.as_view(),name='emails'),
+    re_path(r'^emails/$', EmailView.as_view(), name='emails'),
     # 验证邮箱
     re_path(r'^emails/verification/$', VerifyEmailView.as_view()),
     # 显示用户地址页面
     re_path(r'^addresses/$', AddressView.as_view(), name='address'),
     # 新增用户地址
-    re_path(r'^addresses/create/$',CreateAddressView.as_view(),name='createaddress'),
+    re_path(r'^addresses/create/$', CreateAddressView.as_view(), name='createaddress'),
     # 修改和删除用户地址
     re_path(r'^addresses/(?P<address_id>\d+)/$', UpdateDestroyAddressView.as_view()),
     # 设置用户默认地址

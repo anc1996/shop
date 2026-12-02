@@ -1,5 +1,6 @@
 #!/user/bin/env python3
 # -*- coding: utf-8 -*-
+from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAdminUser
 from rest_framework.status import *
@@ -43,6 +44,7 @@ class SKUView(ModelViewSet):
         return Response(serializer.data)
 
 
+    @extend_schema(operation_id='shop_admin_spu_specs_list')
     def specs(self,request,pk):
         """
         获取spu_id的规格，以及规格选项信息

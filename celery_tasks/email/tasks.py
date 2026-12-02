@@ -1,63 +1,68 @@
-from django.core.mail import send_mail
+﻿# -*- coding: utf-8 -*-
 import logging
-from celery_tasks.main import celery_app
+from django.core.mail import send_mail
 from django.conf import settings
+from celery_tasks.main import celery_app
 
-# bind：保证task对象会作为第一个参数自动传入
-# name：异步任务别名
-# retry_backoff：异常自动重试的时间间隔 第n次(retry_backoff×2^(n-1))s
-# max_retries：异常自动重试次数的上限
+logger = logging.getLogger("send_email")
 
-# 创建日志输出器
-logger=logging.getLogger('send_email')
 
-@celery_app.task(bind=True,name='send_verify_email',retry_backoff=3,max_retries=4) # name给任务起别名
-def send_verify_email(self,to_email,verify_url):
+@celery_app.task(bind=True, name="send_verify_email", retry_backoff=3, max_retries=4)
+def send_verify_email(self, to_email, verify_url):
     """
-    定义发送验证邮件
-    :param to_email: 收件人
-    :param verify_url: 激活链接
-    :return:None
+    发送激活链接邮件 (保持旧有业务逻辑兼容)
     """
-
-    """
-    send_mail(subject, message, from_email, recipient_list,
-              fail_silently=False, auth_user=None, auth_password=None,
-              connection=None, html_message=None):
-    send_mail方法参数：
-        在大多数情况里，你可以使用 django.core.mail.send_mail() 来发送邮件。
-        参数 subject, message, from_email 和 recipient_list 是必须的。
-        subject: 标题，一个字符串,
-        message: 正文一个字符串，
-        from_email ：发件人。字符串。如果为 None ，Django 将使用 DEFAULT_FROM_EMAIL 设置的值。
-        recipient_list:收件人列表。 一个字符串列表，每项都是一个邮箱地址。recipient_list 中的每个成员都可以在邮件的 "收件人:" 中看到其他的收件人。
-        fail_silently: 一个布尔值。若为 False， send_mail() 会在发生错误时抛出 smtplib.SMTPException 。可在 smtplib 文档找到一系列可能的异常，它们都是 SMTPException 的子类。
-        auth_user: 可选的用户名，用于验证登陆 SMTP 服务器。 若未提供，Django 会使用 EMAIL_HOST_USER 指定的值。
-        auth_password: 可选的密码，用于验证登陆 SMTP 服务器。若未提供， Django 会使用 EMAIL_HOST_PASSWORD 指定的值。
-        connection: 可选参数，发送邮件使用的后端。若未指定，则使用默认的后端。查询 邮件后端 文档获取更多细节。
-        html_message:富文本（html）。 若提供了 html_message，会使邮件成为 multipart/alternative 的实例， message 的内容类型则是 text/plain ，并且 html_message 的内容类型是 text/html 。
-        返回值会是成功发送的信息的数量（只能是 0 或 1 ，因为同时只能发送一条消息）。
-    """
-
-    subject = "shop邮箱验证"
-    html_message = '<p>尊敬的用户您好！</p>' \
-                   '<p>感谢您使用shop。</p>' \
-                   '<p>您的邮箱为：%s 。请点击此链接激活您的邮箱：</p>' \
-                   '<p><a href="%s">%s<a></p>' % (to_email, verify_url, verify_url)
-    # 由于django进程和celery进程相互独立,抛错如下，因此在celery启动进程配置，到main.py配置
-    """
-       引发意外：InproperlyConfigured（'请求的设置EMAIL_FROM，但未配置设置。在访问设置之前，
-       您必须定义环境变量 DJANGO_SETTINGS_MODULE 或调用 settings.configure（）
-   """
+    subject = "shop商城邮箱验证"
+    html_message = (
+        "<p>尊敬的用户您好！</p>"
+        "<p>感谢您使用shop商城。</p>"
+        f"<p>您的邮箱为：{to_email}。请点击此链接激活您的邮箱：</p>"
+        f'<p><a href="{verify_url}">{verify_url}</a></p>'
+    )
     try:
-        # EmailMultiAlternatives：Django 提供的高级邮件发送类，支持更复杂的邮件配置，比如同时发送纯文本和 HTML 格式的邮件，还可以添加附件。
-        # mail=EmailMultiAlternatives(subject=subject, body=html_message, from_email=settings.EMAIL_FROM, to=[to_email])
-        # mail.content_subtype='html'
-        # mail.send()
-        
-        # send_mail ：一个简单快捷的邮件发送方法，用于发送基础邮件。支持纯文本或带 HTML 的邮件内容。
-        send_mail(subject=subject,message='',from_email=settings.EMAIL_FROM,recipient_list=[to_email],html_message=html_message)
+        send_mail(
+            subject=subject,
+            message="",
+            from_email=settings.EMAIL_FROM,
+            recipient_list=[to_email],
+            html_message=html_message,
+        )
     except Exception as e:
-        # 触发错误重试：最多3次
-        logger.error(f"发送邮件失败: {str(e)}")
-        raise self.retry(exc=e, max_retries=3) # 重试执行当前函数，最多重试3次。
+        logger.error(f"发送激活邮件失败: {e}")
+        raise self.retry(exc=e, max_retries=3)
+
+
+@celery_app.task(bind=True, name="send_register_email_code", retry_backoff=2, max_retries=3)
+def send_register_email_code(self, to_email, code, expire_mins=5):
+    """
+    发送注册/登录数字验证码邮件
+
+    :param to_email: 目标邮箱
+    :param code: 4位或6位数字验证码
+    :param expire_mins: 有效分钟数
+    """
+    subject = "【Shop商城】注册验证码"
+    html_message = (
+        "<div style='padding: 20px; font-family: sans-serif; background-color: #f9f9f9;'>"
+        "  <div style='max-width: 500px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);'>"
+        "    <h2 style='color: #2b7de9; margin-top: 0;'>Shop 商城账号验证</h2>"
+        f"    <p>您好！您正在申请注册或验证 Shop 商城账号，您的验证码为：</p>"
+        f"    <div style='font-size: 28px; font-weight: bold; letter-spacing: 4px; color: #e53e3e; text-align: center; margin: 20px 0; padding: 10px; background: #fff5f5; border-radius: 6px;'>{code}</div>"
+        f"    <p style='color: #666; font-size: 13px;'>验证码有效期为 {expire_mins} 分钟。如非本人操作，请忽略此邮件。</p>"
+        "  </div>"
+        "</div>"
+    )
+    text_message = f"【Shop商城】您的验证码是 {code}，有效期 {expire_mins} 分钟，请勿泄露给他人。"
+    try:
+        send_mail(
+            subject=subject,
+            message=text_message,
+            from_email=settings.EMAIL_FROM,
+            recipient_list=[to_email],
+            html_message=html_message,
+        )
+        logger.info(f"成功向 {to_email} 发送注册验证码")
+        return 0
+    except Exception as e:
+        logger.error(f"发送邮箱验证码失败 [{to_email}]: {e}")
+        raise self.retry(exc=e, max_retries=3)

@@ -1,8 +1,9 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+from drf_spectacular.utils import extend_schema
 from django.db import transaction
 from django.conf import settings
 from celery_tasks.static_details.tasks import get_detail_html
-#!/user/bin/env python3
-# -*- coding: utf-8 -*-
 from rest_framework.permissions import IsAdminUser
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
@@ -68,6 +69,7 @@ class SPUGoodsView(ModelViewSet):
         # 3、返回响应
         return Response(serializer.data)
 
+    @extend_schema(operation_id='shop_admin_spu_channel_categories_list')
     def channel(self,request):
         """
         查询一级分类
@@ -82,6 +84,7 @@ class SPUGoodsView(ModelViewSet):
         return Response(serializer.data)
 
 
+    @extend_schema(operation_id='shop_admin_spu_second_channel_list')
     def SecondChannel(self,request,pk):
         """
             查询二级分类和三级分类

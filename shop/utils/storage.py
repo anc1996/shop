@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 Shop 项目智能混合对象存储后端 (Hybrid MinIO Storage)
 
@@ -86,7 +86,7 @@ class HybridMinIOStorage(S3Storage):
         根据配置环境自适应生成：
         - 若开启 USE_RELATIVE_MEDIA_URL=True：返回同源相对路径（如 '/media/sku/xxx.jpg'）；
         - 若配置了 MEDIA_PUBLIC_BASE_URL：拼接该公共基准地址；
-        - 默认模式：调用父类生成标准 MinIO 公开直链（http://192.168.20.2:9000/shop-media/...）。
+        - 默认模式：调用父类生成标准 MinIO 公开直链（http://192.168.20.5:9000/shop-media/...）。
         """
         if not name:
             return ""

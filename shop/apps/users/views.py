@@ -51,6 +51,14 @@ class UsernameCountView(View):
         count=User.objects.filter(username=username).count()
         return JsonResponse({'code': RETCODE.OK, 'errmsg': 'OK', 'count': count})
 
+
+class EmailCountView(View):
+    """判断邮箱是否重复注册"""
+
+    def get(self, request, email):
+        count = User.objects.filter(email=email).count()
+        return JsonResponse({'code': RETCODE.OK, 'errmsg': 'OK', 'count': count})
+
 class MobileCountView(View):
     """判断手机号是否重复注册"""
 
@@ -66,99 +74,129 @@ class MobileCountView(View):
 class RegisterView(View):
 
     def get(self, request):
-        """
-         提供注册界面
-         :param request: 请求对象
-         :return: 注册界面
-         """
+        """提供注册页面"""
         return render(request, 'register.html')
 
+    def post(self, request):
+        """实现用户注册 (双轨支持: 邮箱验证码注册 与 手机短信验证码注册)"""
+        if request.content_type == 'application/json':
+            try:
+                data = json.loads(request.body.decode())
+            except Exception:
+                data = {}
+        else:
+            data = request.POST
 
-    def post(self,request):
-        """
-        实现用户注册
-        :param request: 请求对象
-        :return: 注册结果
-        """
-        # 1.接收参数：表单参数
-        username=request.POST.get('username')
-        password=request.POST.get('password')
-        password2 = request.POST.get('password2')
-        mobile=request.POST.get('mobile')
-        allow = request.POST.get('allow')
-        sms_code_client=request.POST.get('sms_code')
+        username = data.get('username')
+        password = data.get('password')
+        password2 = data.get('password2')
+        allow = data.get('allow')
+        email = data.get('email')
+        email_code_client = data.get('email_code')
+        mobile = data.get('mobile')
+        sms_code_client = data.get('sms_code')
 
+        if not all([username, password, password2, allow]):
+            return HttpResponseForbidden('缺少必要参数')
 
-        # 2.校验参数：前后端校验需要分开，避免恶意用户越过前端逻辑发请求，要保证后端的安全。
-        # 判断参数是否齐全，all([list]):会去校验列表中元素是否存在空值，若为空，false
-        if not all([username,password,password2,mobile,allow]):
-            return HttpResponseForbidden('如果缺少必传参数，响应错误提示信息，403')
-        # 判断用户名是否是5-20个字符
-        if not re.match('^[a-zA-Z0-9_-]{5,20}$',username):
+        is_valid_account = re.match(r'^[a-zA-Z0-9_-]{5,20}$', username) or re.match(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$', username)
+        if not is_valid_account:
             return HttpResponseForbidden('请输入5-20个字符的用户名')
-        # 判断密码是否是8-20个字符
-        if not re.match('^[0-9A-Za-z]{8,20}$',password):
+
+        if not re.match(r'^[0-9A-Za-z]{8,20}$', password):
             return HttpResponseForbidden('请输入8-20位的密码')
-        # 判断两次输入的密码是否一致
+
         if password != password2:
             return HttpResponseForbidden('两次输入的密码不一致')
-        # 判断手机号是否合法
-        if not re.match(r'^1[3-9]\d{9}$', mobile):
-            return HttpResponseForbidden('请输入正确的手机号码')
 
-        # 判断用户是否勾选用户协议，发送过来html是on的字符串
-        if allow != 'on':
+        if allow != 'on' and allow is not True:
             return HttpResponseForbidden('请勾选用户协议')
 
-        # 判断短信验证码是否输入正确验证码
-        redis_conn=get_redis_connection('VerifyCode')
-        sms_code_server=redis_conn.get('sms_%s' % mobile).decode()
-        if sms_code_server is None:
-            return render(request,'register.html', {'sms_code_errmsg': '短信验证码已失效'})
-        if sms_code_server!=sms_code_client:
-            redis_conn.delete('sms_%s' % mobile)
-            return render(request, 'register.html', {'sms_code_errmsg': '输入短信验证码有误'})
-        try:
-            redis_conn.delete('sms_%s' % mobile)
-        except Exception as e:
-            logger.error(f"从 Redis 中删除 SMS 验证码时出错: {e}")
-        
-        # 判断用户名是否存在
-        count = User.objects.filter(username=username).count()
-        mobile_count=User.objects.filter(mobile=mobile).count()
-        if count!=0:
+        if User.objects.filter(username=username).exists():
             return render(request, 'register.html', {'register_errmsg': '用户名已存在'})
-        if mobile_count!=0:
-            return render(request, 'register.html', {'register_errmsg': '手机号已存在'})
 
+        redis_conn = get_redis_connection('VerifyCode')
 
-        # 3.保存注册数据：注册数据业务的核心
-        try:
-            # password自带哈希加密
-            user=User.objects.create_user(username=username,password=password,mobile=mobile)
-        except DatabaseError:
-            logger.error(DatabaseError)
-            return render(request, 'register.html', {'register_errmsg': '注册失败'})
+        # 轨道 A: 邮箱注册
+        if email or email_code_client:
+            if not email or not email_code_client:
+                return HttpResponseForbidden('邮箱注册缺少邮箱或验证码')
 
+            if not re.match(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$', email):
+                return HttpResponseForbidden('请输入合法的电子邮箱')
 
-        # 4.实现状态保持
-        """
-        在请求中保留用户 ID 和后端。这样，用户就不必对每个请求重新进行身份验证。请注意，匿名会话期间的数据集将在用户登录时保留
-        该方法包含状态保持
-            request.session[SESSION_KEY] = user._meta.pk.value_to_string(user)
-            request.session[BACKEND_SESSION_KEY] = backend
-            request.session[HASH_SESSION_KEY] = session_auth_hash
-        这里的backend默认，指定你settings.py中的AUTHENTICATION_BACKENDS中的第一个认证后端
-        """
+            if User.objects.filter(email=email).exists():
+                return render(request, 'register.html', {'register_errmsg': '邮箱已被注册'})
+
+            email_code_server = redis_conn.get(f'email_{email}')
+            if email_code_server is None:
+                return render(request, 'register.html', {'email_code_errmsg': '邮箱验证码已失效'})
+
+            if email_code_server.decode() != str(email_code_client).strip():
+                try:
+                    redis_conn.delete(f'email_{email}')
+                except Exception:
+                    pass
+                return render(request, 'register.html', {'email_code_errmsg': '输入邮箱验证码有误'})
+
+            try:
+                redis_conn.delete(f'email_{email}')
+            except Exception as e:
+                logger.error(f'Redis 删除邮箱验证码失败: {e}')
+
+            try:
+                user = User.objects.create_user(
+                    username=username,
+                    password=password,
+                    email=email,
+                    email_active=True,
+                    mobile=mobile or None,
+                )
+            except DatabaseError as e:
+                logger.error(f'邮箱注册创建用户失败: {e}')
+                return render(request, 'register.html', {'register_errmsg': '注册失败'})
+
+        # 轨道 B: 手机注册
+        else:
+            if not mobile or not sms_code_client:
+                return HttpResponseForbidden('缺少手机号或短信验证码')
+
+            if not re.match(r'^1[3-9]\d{9}$', mobile):
+                return HttpResponseForbidden('请输入正确的手机号码')
+
+            if User.objects.filter(mobile=mobile).exists():
+                return render(request, 'register.html', {'register_errmsg': '手机号已存在'})
+
+            sms_code_server = redis_conn.get(f'sms_{mobile}')
+            if sms_code_server is None:
+                return render(request, 'register.html', {'sms_code_errmsg': '短信验证码已失效'})
+
+            if sms_code_server.decode() != str(sms_code_client).strip():
+                try:
+                    redis_conn.delete(f'sms_{mobile}')
+                except Exception:
+                    pass
+                return render(request, 'register.html', {'sms_code_errmsg': '输入短信验证码有误'})
+
+            try:
+                redis_conn.delete(f'sms_{mobile}')
+            except Exception as e:
+                logger.error(f'Redis 删除短信验证码失败: {e}')
+
+            try:
+                user = User.objects.create_user(
+                    username=username,
+                    password=password,
+                    mobile=mobile,
+                )
+            except DatabaseError as e:
+                logger.error(f'手机注册创建用户失败: {e}')
+                return render(request, 'register.html', {'register_errmsg': '注册失败'})
+
         login(request, user)
-
-        # 5.响应结果：重定向首页
-        response=redirect(reverse('contents:index'))
-        # 为了实现在首页的右上角展示用户名信息，我们需要将用户名缓存到cookie中,有效期15天
+        response = redirect(reverse('contents:index'))
         response.set_cookie('username', user.username, max_age=3600 * 24 * 15)
-
-        # 用户登录成功，合并cookie购物车到redis购物车
-        response=merge_cart_cookie_to_redis(request=request, user=user, response=response)
+        response = merge_cart_cookie_to_redis(request=request, user=user, response=response)
         return response
 
 
@@ -188,7 +226,8 @@ class LoginView(View):
         if not all([username, password]):
             return HttpResponseForbidden('登录时缺少必传参数，响应错误信息，403')
         # 用户名是5-20个字符，[a-zA-Z0-9_-]
-        if not re.match('^[a-zA-Z0-9_-]{5,20}$', username):
+        is_valid_account = re.match(r'^[a-zA-Z0-9_-]{5,20}$', username) or re.match(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$', username)
+        if not is_valid_account:
             return HttpResponseForbidden('请输入5-20个字符的用户名')
         # 判断密码是否相同，且密码是否是8-20个字符
         if not re.match(r'^[0-9A-Za-z]{8,20}$', password):

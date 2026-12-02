@@ -1,17 +1,18 @@
+import os
 import json
 
 from verifications.libs.ronglian_sms_sdk.SmsSDK import SmsSDK
 
 
 # 说明：主账号，登陆云通讯网站后，可在"控制台-应用"中看到开发者主账号ACCOUNT SID
-accountSid = '8a216da881ad97540181ba09d9b90215'
+accountSid = os.getenv('CLOOPEN_ACCOUNT_SID', '')
 
 # 说明：主账号Token，登陆云通讯网站后，可在控制台-应用中看到开发者主账号AUTH TOKEN
-accountToken = '6202374657f446eab2da5fcbc09f0029'
+accountToken = os.getenv('CLOOPEN_AUTH_TOKEN', '')
 
 
 # 请使用管理控制台首页的APPID或自己创建应用的APPID
-appId = '8aaf070881ad8ad40181ba1b34f5025f'
+appId = os.getenv('CLOOPEN_APP_ID', '')
 
 def send_message():
 

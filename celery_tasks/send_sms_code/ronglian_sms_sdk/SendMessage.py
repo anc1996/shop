@@ -1,3 +1,4 @@
+import os
 import json
 
 from celery_tasks.send_sms_code.ronglian_sms_sdk import SmsSDK

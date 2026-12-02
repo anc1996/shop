@@ -1,3 +1,4 @@
+import os
 # -*- coding:utf-8 -*-
 
 
@@ -13,14 +14,14 @@ r'''
 '''
 
 # 说明：主账号，登陆云通讯网站后，可在"控制台-应用"中看到开发者主账号ACCOUNT SID
-_accountSid = '8a216da881ad97540181ba09d9b90215'
+_accountSid = os.getenv('CLOOPEN_ACCOUNT_SID', '')
 
 
 # 说明：主账号Token，登陆云通讯网站后，可在控制台-应用中看到开发者主账号AUTH TOKEN
-_accountToken = '6202374657f446eab2da5fcbc09f0029'
+_accountToken = os.getenv('CLOOPEN_AUTH_TOKEN', '')
 
 # 请使用管理控制台首页的APPID或自己创建应用的APPID
-_appId = '8aaf070881ad8ad40181ba1b34f5025f'
+_appId = os.getenv('CLOOPEN_APP_ID', '')
 
 # 说明：请求地址，生产环境配置成app.cloopen.com
 _serverIP = 'app.cloopen.com'

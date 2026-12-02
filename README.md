@@ -1,95 +1,84 @@
-#  美多商城 — Django 开发
-
-## 前言
-
-> 本项目属于网上自学项目，注重熟悉业务功能开发以及扩展技术知识面。了解前沿的技术解决方案。并新增了一些自己的设计，例如：统一异常处理，状态码枚举类、项目 `html` 网页模板路径汇总类，以及 `Cookie, Redis` 键名的设计与封装等。尽量的让项目避免出现 **魔法值**，提高项目的可扩展性和可维护性。
+# Shop 电商平台（Django 6.1 + DRF 3.18 + Python 3.13 现代化版本）
 
 ## 项目概述
 
-美多商城属于 `B2C` 电商平台，商城销售自营商品给顾客。系统前台包括 **商品列表、商品详情、商品搜索、购物车、订单支付、评论、用户中心** 等核心业务功能，系统后台包括商品管理、运营管理、用户管理、系统设置等系统管理功能。
+Shop 是一个前后端结合的 B2C 电商平台，包含：
+- **商城前台**（Django 6.1 + Jinja2 + 静态化加速）：首页广告频道、商品列表与详情、Elasticsearch 9 中文全文检索、图形/邮箱/多渠道短信双轨认证、省市区三级联动、购物车、订单与支付、用户中心。
+- **后台管理 API**（Django REST Framework 3.18 + OpenAPI 3.0）：JWT 鉴权、数据统计、用户与 RBAC 权限管理、SKU/SPU/品牌/规格/频道/图片管理、订单状态管理，配合独立 Vue 管理端 `shop_admin`（`:8050`）。
+- **智能 Agent 模块**（`shop/apps/agent`）：提供工具清单与对话式商品查询能力。
 
-## 项目技术栈
+---
 
-| 名称                  | 说明                     |
-| --------------------- | ------------------------ |
-| Django                | Django Web开发框架       |
-| Django REST framework | Django REST规范的Web框架 |
-| Vue                   | 前端 JavaScript 框架     |
-| MySQL                 | MySQL 数据库             |
-| Redis                 | Redis 缓存数据库         |
-| Celery                | 分布式任务队列           |
-| FastDFS               | 分布式文件存储系统       |
-| ElasticSearch         | 全文检索框架             |
-| alipay                | 阿里支付                 |
-| OAuth 2.0             | 第三方授权认证           |
-| docker                | 容器化引擎               |
+## 当前生产技术栈（2026-12 现代化基线）
 
-## 项目架构图
+| 组件 / 层级 | 技术选型与版本 | 说明 |
+| :--- | :--- | :--- |
+| **Python** | `3.13.18`（Conda `shop313`） | 3.13 系列最新稳定版 |
+| **Web 框架** | `Django 6.1.3` | 启用 Django 6 `STORAGES` 与 Django 6.1 `MAILERS` 规范 |
+| **REST API** | `Django REST Framework 3.18.3` + `django-filter 26.2` | 完整 RESTful 后台接口 |
+| **OpenAPI 文档** | `drf-spectacular 0.30.0`（OpenAPI 3.0） | 已彻底移除废弃的 `drf-yasg` / `coreapi` |
+| **主数据库** | `PostgreSQL 18.7` + `psycopg[binary] 3.3.9` | 替代旧版 MySQL / PyMySQL |
+| **缓存与队列** | `Redis 8.12` + `django-redis 7.0.0` + `Celery 5.7.0` | 分库缓存、Session、验证码、静态页异步刷新 |
+| **对象存储** | `RustFS 1.0.4`（S3 兼容）+ `django-storages 1.14.6` + `boto3 1.44.17` | `HybridMinIOStorage` 兼容历史与新上传路径，已淘汰 FastDFS / MinIO |
+| **全文检索** | `Elasticsearch 9.5.7`（HTTPS + IK 中文分词）+ `django-haystack 3.4.0` + `elasticsearch 9.5.1` | 通过自定义 `shop.utils.haystack_es9.Elasticsearch9SearchEngine` 驱动 |
+| **图片与模板** | `Pillow 13.0.0` + `Jinja2 3.1.6` | 适配 Pillow 10~13 `textbbox` 图形验证码 |
+| **应用部署** | `uWSGI 2.0.31` + `Nginx 1.30.8` + `systemd` | 商城 `:8049` / Vue 后台 `:8050` |
 
-## 初始开发环境
+---
 
-| 环境 / 工具 | 版本                | 说明              |
-| ----------- | ------------------- | ----------------- |
-| Python      | 3.7.9               | Python 解释器     |
-| Django      | 3.2.7               | Django 框架       |
-| Jinja2      | 2.10                | 模板引擎          |
-| PyCharm     | Professional 2024.2 | Python IDE 编辑器 |
-| MySQL       | 8.0.26              | MySQL 数据库      |
+## 快速开始
 
-上面就是项目的初始开发环境，项目后续所需的第三方库环境在 `meiduo_mall` 下的 `requirements.txt` 文件中。可以使用如下命令全部安装。
+### 1. 安装依赖
 
-```
-pip install -r requirements.txt
+```bash
+pip install -r requirements-py313.txt
 ```
 
-## 项目功能图
+### 2. 配置环境变量
 
-## 项目开发模块划分
+严禁将任何真实密钥提交到 Git 仓库。请复制模板并填写真实本地凭据（`.env*` 已被 `.gitignore` 忽略）：
 
-### 系统前台
+```bash
+cp shop/settings/.env.example shop/settings/.env.dev
+```
 
-- 首页内容广告模块 - contents
-- 用户模块 - users
-- 校验模块 - verifications
-- 认证模块 - oauth
-- 省市区三级联动模块 - areas
-- 商品模块 - goods
-- 购物车模块 - carts
-- 订单模块 - orders
-- 支付模块 - payment
+### 3. 系统自检与运行
 
-### 系统后台
+```bash
+# 零警告系统检查与 OpenAPI Schema 校验
+python -Wd manage.py check
+python -Wd manage.py spectacular --validate --file /tmp/schema.yml
 
-- 商品管理模块 -
-- 运营管理模块 -
-- 用户管理模块 -
-- 系统设置模块 -
+# 收集静态文件与重建 ES9 索引
+python manage.py collectstatic --noinput
+python manage.py rebuild_index --noinput
 
-## 项目特色
+# 启动开发服务器
+python manage.py runserver 0.0.0.0:8049
+```
 
-1. 自定义用户认证后端，实现多账户登录，基于 `OAuth2.0`，实现第三方登录。
-2. 采用 `Redis` 作为消息中间件，配合 `Celery` 完成异步发送邮件与短信验证码。
-3. 采用分布式文件系统 `FastDFS` 作为文件存储系统，存储项目静态图片。
-4. 采用 `Haystack+Elasticsearch` 实现商品的搜索。
-5. 采用 `docker` 容器化技术搭建项目环境。
-6. 数据库事务 + 乐观锁解决并发订单保存问题。
-7. 网站首页、商品详情页进行页面静态化，提升网站性能。
-8. `MySQL` 主从同步，读写分离实现数据库负载均衡。
+---
 
-## 项目部分页面展示
+## 核心路由与文档入口
 
-## 项目资料
+- 商城前台：`http://192.168.20.5:8049/`
+- 后台管理 Vue 面板：`http://192.168.20.5:8050/`
+- Django Admin：`http://192.168.20.5:8049/admin/`
+- OpenAPI 3.0 Schema：`http://192.168.20.5:8049/shop_admin/schema/`
+- Swagger UI：`http://192.168.20.5:8049/shop_admin/swagger/`（与 `/shop_admin/schema/swagger-ui/` 等价）
+- ReDoc：`http://192.168.20.5:8049/shop_admin/swagger-docs/`（与 `/shop_admin/schema/redoc/` 等价）
 
-## 项目环境搭建与部署
+---
 
-一、准备项目的 `Python` 虚拟环境
+## 模块与说明书索引
 
-二、数据库环境
+### 业务子应用（`shop/apps/`）
+- `contents`（首页频道广告与静态化）、`users`（用户与双轨注册认证）、`verifications`（图形/邮箱/多渠道短信验证码）、`oauth`（第三方登录）、`areas`（省市区三级联动）、`goods`（商品与 ES9 检索）、`carts`（购物车）、`orders`（订单）、`payment`（支付）、`shop_admin`（后台 DRF 管理接口）、`agent`（智能 Agent 接口）。
 
-MySQL
-
-Redis
-
-三、docker 搭建项目环境
-
-四、nginx + uwsgi 部署项目
+### 关键运维与演进说明书（`说明书/`）
+- [20.5 生产迁移与 Python 3.13 / Django 6.1 / DRF 3.18 现代化升级说明](./说明书/20.5生产迁移与Python3.13_Django6.1_DRF3.18现代化升级说明.md)
+- [邮箱与多渠道手机验证码双轨认证架构设计方案](./说明书/邮箱与多渠道手机验证码双轨认证架构设计方案.md)
+- [MinIO/S3 对象存储上传结构与混合兼容设计方案](./说明书/MinIO对象存储上传结构与混合兼容设计方案.md)
+- [Celery 部署方案](./说明书/Celery部署方案.md)
+- [Agent 能力设计与实现方案](./说明书/Agent能力设计与实现方案.md)
+- [开发细节规范](./说明书/开发细节规范.md)

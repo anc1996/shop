@@ -1,27 +1,38 @@
-﻿# Byte-compiled / optimized / DLL files
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# IDE and editors
+# Environment variables and sensitive credentials
+.env
+.env.*
+!.env.example
+*.env
+
+# IDE, editors and local agent configs
 .idea/
 .vscode/
+.codex/
 *.swp
 *.swo
+*.bak
 
 # Logs and runtime artifacts
 logs/
 *.log
 *.pid
 *.sock
+uwsgi.pid
 
 # Backups and database dumps
 backups/*.sql
 *.sql
 *.sqlite3
 
-# Static generated files cache
+# Collected & generated static artifacts
+nginx_static/
 shop/static/index.html
+shop/static/detail/
 shop/static/goods_detail/
 
 # OS files
@@ -30,4 +41,3 @@ Thumbs.db
 
 # Temporary files
 *.tmp
-shop/static/detail/

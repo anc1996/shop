@@ -1,34 +1,20 @@
 # Shop Agent Instructions
 
-## 工作环境与同步规则
+## 工作环境与同步规则（2026-12 生产基线）
 
-- **Windows 工作区**：代码与文档的本地编辑来源：`E:/source/python/python_Web_Development/demo/shop`。
-- **Linux 生产/测试环境**：运行与最终验证环境为 SSH 服务器 `192.168.20.2`（账号 root，密码 123456）的 `/home/source/Django/shop`。
-- **编辑与同步规范**：代码与说明书统一在 Windows 端编辑，通过 PyCharm 自动同步或 SFTP 脚本推送到服务器。若在服务器端直接排查编辑，必须立即回传同步至 Windows，防止代码被覆盖。
-- **删除操作规范**：删除文件必须分别确认 Windows 与服务器双端绝对路径，清理所有配置/import/引用后独立执行删除，并记录变更。
-- **测试与 Git 提交审批门禁**：
-  - **端口启动与用户测试**：每次功能实现或方案改造完成后，必须启动对应服务端口（如 9081 开发测试端口），输出可用访问地址供用户测试。
-  - **日常开发暂存 (git add)**：日常开发阶段可自主操作 `git add` 暂存变更，用于记录改动轨迹。
-  - **正式提交必须审批 (git commit)**：严禁在未获用户许可前擅自执行 `git commit`；必须等待用户测试完成并给出明确批准指令后，方可在 Windows 和服务器双端执行 `git commit`。
+- **生产运行环境（WSL2 Debian 13）**：`192.168.20.5:/home/source/Django/shop`（Conda 环境 `/root/anaconda3/envs/shop313`，`Python 3.13.18` + `Django 6.1.3` + `DRF 3.18.3`）；旧生产机 `192.168.20.2` 上的 `shop` 服务已下线并清理。
+- **配套 Vue 后台前端**：`192.168.20.5:/home/source/vue/shop_admin`（Nginx `:8050`，请求后端 `http://192.168.20.5:8049/shop_admin`）。
+- **Windows 本地工作区**：同步镜像于 `E:/source/python/python_Web_Development/demo/shop` 与 `F:/openclaw/workspace/Django/shop`。任何一端变更后须保持双端同步，严禁跨端覆盖。
+- **Git 提交与安全门禁**：
+  - 严禁将 `.env*`、数据库密码、第三方邮箱授权码、短信/OAuth 密钥、`nginx_static/`、`shop/static/detail/`、`logs/` 提交至 Git 仓库；
+  - 修改完成后须运行 `python -Wd manage.py check` 与 `python -Wd manage.py spectacular --validate` 验证零警告，并完成线上核心接口验收后再经用户确认提交/推送。
 
-## 多 Agent 智能协同开发规范 (Sol / Gemini / Grok)
+## 架构基线与业务接口契约保护铁律
 
-后续项目迭代与工程落地，遵循明确的子代理模型分工矩阵：
-1. **架构规划与复杂方案设计 -> Sol 指挥官 (`agent_type="sol"`, 模型 `gpt-5.6-sol`)**：
-   - 负责复杂业务逻辑剖析、架构演进方案撰写、依赖迁移评估与接口防破坏白名单设计；
-   - 产出详细方案并记录于 `说明书/` 目录下。
-2. **代码实现与工程落地 -> Gemini 开发主力 (`agent_type="gemini"`, 模型 `gemini-3.8-flash-high`)**：
-   - 负责将设计方案转化为实际 Python/Django 代码，编写 Model、ViewSet、Serializer、异步任务与单元测试；
-   - 遵循规范：单一写入者，代码严格添加 Type Hints、Docstrings 和规范中文注释，并在 192.168.20.2 服务器执行定向测试。
-3. **最终审查与对抗式安全审计 -> Grok 审查官 (`agent_type="grok"`, 模型 `grok-4.6`)**：
-   - 负责在代码提交与生产部署前进行严苛对抗审查；
-   - 重点审查：前端接口出入参契约 100% 兼容、水平越权、SQL 注入、敏感凭据泄露、并发锁与数据一致性。
-4. **智能容灾与降级**：
-   - 若上游 API 网关特定渠道（如 Sol / Grok）暂时离线，由具备深度逻辑推理能力的父级主代理 `/root` 严格按照对应角色的审查规范代为把关，待网关恢复后复审。
-
-## 业务接口契约保护铁律
-
-- 严禁擅自改动现有业务路由、请求方式与入参/出参字段结构。
-- JWT 鉴权统一使用 `shop.utils.jwt_auth`，返回 `{token, id, username}`，同时兼容 `JWT` 与 `Bearer` 请求头。
-- 对象存储统一默认使用 MinIO（公开读直链），严禁倒退依赖 FastDFS。
-- 全文检索严格锁定 `elasticsearch==7.17.13`，保持与 Haystack 引擎后端 100% 兼容。
+1. **配置分层**：统一由 `shop/settings/base.py` 承载公共配置，`dev_settings.py` 与 `product_setting.py` 继承覆盖，保持既有 `DJANGO_SETTINGS_MODULE` 导入路径 100% 兼容。
+2. **数据库**：使用原生 **PostgreSQL 18.7**（`psycopg[binary] >= 3.3.9`），不再依赖 MySQL / PyMySQL。
+3. **对象存储**：统一使用 **RustFS**（S3 兼容接口，`shop-media` 桶，Nginx `/media/` 反代，`HybridMinIOStorage`），彻底下线 FastDFS 与旧 MinIO 容器。
+4. **全文检索**：复用 20.5 原生容器 `wagtailblog3-es9`（**Elasticsearch 9.5.7 + IK 分词**，独立 `shop` 索引，HTTPS + CA 证书），由自定义 `shop.utils.haystack_es9.Elasticsearch9SearchEngine` 驱动；**禁止单独停删 `wagtailblog3-es9`**。
+5. **OpenAPI 文档**：统一使用 **`drf-spectacular`**（OpenAPI 3.0），已彻底移除 `drf-yasg` 与 `coreapi`，通过 `JSONWebTokenAuthenticationScheme` 自动注册认证并保持 `/shop_admin/swagger/` 等历史路径兼容。
+6. **Django 6.1 规范**：统一使用 `STORAGES` 与 `MAILERS` 字典配置，不再使用废弃的 `DEFAULT_FILE_STORAGE` / `STATICFILES_STORAGE` / 顶层 `EMAIL_BACKEND` 等配置项。
+7. **JWT 与接口契约**：严禁擅自改动既有前后端路由、入参/出参结构；`shop.utils.jwt_auth` 继续同时兼容 `Authorization: JWT <token>` 与 `Authorization: Bearer <token>`，登录返回 `{token, id, username}`。

@@ -2,7 +2,7 @@
 URL 配置 for shop 项目.
 
 `urlpatterns` 列表将 URL 路由到视图函数。 更多信息请查阅:
-    https://docs.djangoproject.com/en/4.2/topics/http/urls/
+    https://docs.djangoproject.com/en/6.1/topics/http/urls/
 例子:
 Function views (函数视图)
     1. 添加一个导入:  from my_app import views
@@ -22,6 +22,7 @@ from django.views.generic import RedirectView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api-auth/", include("rest_framework.urls", namespace="rest_framework")),
     # users：用户
     re_path(r'^',include(('users.urls','users'),namespace='users')),
     # contents:广告
@@ -51,7 +52,7 @@ urlpatterns = [
     re_path(
         r'^media/(?P<path>.*)$',
         RedirectView.as_view(
-            url=f"{getattr(settings, 'MINIO_ENDPOINT', 'http://192.168.20.2:9000')}/{getattr(settings, 'MINIO_BUCKET', 'shop-media')}/media/%(path)s",
+            url=f"{getattr(settings, 'MINIO_ENDPOINT', 'http://192.168.20.5:9000')}/{getattr(settings, 'MINIO_BUCKET', 'shop-media')}/media/%(path)s",
             permanent=False,
         ),
         name='media_redirect',
